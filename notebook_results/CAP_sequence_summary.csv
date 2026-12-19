@@ -1,0 +1,5 @@
+Sequence,Length_nt,Descriptor,n_resolved,n_missing,Mean,SD,Median,Q1,Q3
+CAP_T6_consensus_sharp_kink,11,DNaseI,9,0,-0.042777777777777776,0.16551569244166683,-0.006,-0.11,0.04
+CAP_C6_nonconsensus_pyrimidine_purine_sharp_kink,11,DNaseI,9,0,-0.06855555555555555,0.14395147716427847,-0.077,-0.11,0.027
+CAP_A6_nonconsensus_purine_purine_less_sharp_kink,11,DNaseI,9,0,-0.04011111111111111,0.1662854807585771,0.027,-0.11,0.031
+CAP_G6_nonconsensus_purine_purine_less_sharp_kink,11,DNaseI,9,0,-0.09533333333333333,0.14806839635789942,-0.11,-0.246,0.013
