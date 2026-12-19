@@ -49,3 +49,20 @@ The supplied archive did not contain the three external tables referenced by the
 - Beno et al. (2011), DOI `10.1093/nar/gkq1044`, concerns sequence-dependent p53 cooperative binding and cyclization-derived torsional flexibility. It does not establish the complete 16-entry twist-dispersion SD table.
 - The CAP position-6 primary-kink dataset is supported by Napoli et al. (2006), *J Mol Biol* 357(1):173–183, DOI `10.1016/j.jmb.2005.12.051`. The DOI previously listed in the manifest (`10.1016/j.jmb.2005.11.059`) resolves to an unrelated MHC-peptide modelling paper.
 - The local axial-stiffness lookup remains provisional because the supplied files do not document the derivation of its 16 numerical entries from the cited sources.
+
+## Streamlit Cloud deployment (important)
+
+Deploy the **contents of this folder** as the repository root, with `app.py`,
+`dnaflex_analysis.py`, `dnaflex_visuals.py`, `ui_config.py`, `descriptors.yaml`,
+`flexibility_modes.webp`, and the `datasets/` directory at the same level.
+Set the Streamlit entry point to `app.py`. Do not deploy only `app.py`: the full
+`datasets/` directory is needed for the complete example collection and literature
+constructs. The application now includes embedded synthetic fallbacks for the
+seven Home → Example data choices if the datasets directory is accidentally omitted.
+The three-mode schematic is bundled as `flexibility_modes.webp` and `.png` and is
+shown on the Home tab. Run `python -m pytest -q tests/test_deployment_smoke.py`
+before deployment to check the packaged assets and descriptor-mode registry.
+
+### Streamlit Cloud deployment note
+
+Deploy the contents of the `DNAflexure_JCIM_upgrade` directory as the repository root (the directory containing `app.py`, `dnaflex_analysis.py`, `dnaflex_visuals.py`, `ui_config.py`, `descriptors.yaml`, and `requirements.txt`). Keep the `datasets/` directory and `flexibility_modes.webp` alongside `app.py`. The app now includes embedded synthetic fallback examples if the datasets directory is omitted, but retaining the bundled datasets is recommended. The Home page uses `flexibility_modes.webp` (with a PNG fallback) to illustrate bending, twisting, and axial stretching.

@@ -33,3 +33,25 @@ The software supports these files and reports a clear missing-file error if sele
 - Matplotlib smoke tests generated the three-panel and dual-regime figures.
 - Notebook code cells passed syntax compilation.
 - Runtime benchmark values are intentionally left to the notebook run on the target release machine; no performance numbers are invented.
+
+## Deployment hotfix (19 December 2026)
+
+- Fixed the Streamlit example-data loader to resolve datasets from the application
+  directory and common deployment layouts, and added embedded synthetic fallbacks
+  for all seven example choices if the dataset folder is missing.
+- Replaced the Home-tab schematic with a clearer three-panel illustration of
+  B-DNA bending, twisting and axial stretching; the image is bundled in both
+  WEBP and PNG formats.
+- Added deployment smoke tests for example assets, the Home schematic and the
+  three-mode descriptor registry. All four pytest checks passed; all seven
+  bundled example reads and all seven missing-folder fallback reads passed.
+- Python compilation checks passed for the Streamlit app and core modules. A
+  full Streamlit server launch was not performed in this build environment
+  because Streamlit is not installed here; deploy using requirements.txt.
+
+## Deployment reliability patch (December 2026)
+
+- Hardened the example-data reader to search the application-relative `datasets/` directory and common deployment layouts before using embedded synthetic fallback examples. This prevents the Upload & Analyse tab from failing when a Streamlit deployment omits bundled example files.
+- Added a deployment smoke test for the example assets, fallback reader, Home-page schematic, and descriptor-mode registry.
+- Replaced the Home-page schematic with a newly rendered scientific illustration that distinguishes B-DNA bending, twisting, and axial stretching. The image is packaged as both WebP and PNG.
+- Verified Python compilation and the deployment smoke tests (`4 passed`).

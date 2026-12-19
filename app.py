@@ -121,8 +121,45 @@ def show_plot(fig, height=PLOT_HEIGHT, key=None):
                             "toImageButtonOptions":{"format":"svg","filename":"DNAflexure_plot"}})
 
 def read_example(name):
-    path = Path(__file__).with_name("datasets") / name
-    return path.read_text(encoding="utf-8")
+    """Read a bundled example robustly across local and Streamlit Cloud layouts.
+
+    Streamlit deployments sometimes copy app.py without preserving the datasets
+    directory. In that case, use a small embedded demonstration dataset rather
+    than failing during page rendering. The full datasets remain preferred.
+    """
+    app_dir = Path(__file__).resolve().parent
+    candidates = [
+        app_dir / "datasets" / name,
+        app_dir / "data" / "datasets" / name,
+        app_dir.parent / "datasets" / name,
+    ]
+    for path in candidates:
+        if path.is_file():
+            return path.read_text(encoding="utf-8")
+
+    # Self-contained fallback examples for deployments where only app modules
+    # were copied. These are synthetic software demonstrations, not observations.
+    seed = "ATGCGTACGATCGGCTAACGTAGCTAGGCTAACGTTAGCGATCGATGCTAGCTAGGCTA"
+    fallback = {
+        "single_sequence_example.fasta": f">synthetic_single_sequence\n{seed}\n",
+        "single_sequence_plain.txt": seed + "\n",
+        "multi_sequence_aligned.fasta": (
+            f">synthetic_rep_1\n{seed}\n>synthetic_rep_2\n{seed[:18]}A{seed[19:]}\n"
+        ),
+        "wrapped_sequence_plain.txt": seed[:30] + "\n" + seed[30:] + "\n",
+        "two_group_combined.fasta": (
+            f">GroupA_rep1\n{seed}\n>GroupA_rep2\n{seed[:18]}A{seed[19:]}\n"
+            f">GroupB_rep1\n{seed[:18]}T{seed[19:]}\n>GroupB_rep2\n{seed[:18]}C{seed[19:]}\n"
+        ),
+        "long_sequence_example.fasta": f">synthetic_long_sequence\n{(seed * 180)}\n",
+        "ambiguous_sequence_qc.fasta": f">synthetic_with_ambiguous_bases\n{seed[:20]}NNNN{seed[24:]}\n",
+    }
+    if name in fallback:
+        return fallback[name]
+    raise FileNotFoundError(
+        f"Example dataset '{name}' was not found. Expected it under "
+        f"'{app_dir / 'datasets'}'. Restore the datasets folder from the full DNAflexure package."
+    )
 
 if "records" not in st.session_state: st.session_state.records=[]
 if "two_a" not in st.session_state: st.session_state.two_a=[]
@@ -134,11 +171,18 @@ tabs=st.tabs(["🏠 Home","📥 Upload & Analyse","📊 Results","⚙️ Advance
 with tabs[0]:
     left,right=st.columns([1.05,.95],gap="large")
     with left:
-        img=Path(__file__).with_name("flexibility_modes.webp")
-        if img.exists(): st.image(str(img),use_container_width=True)
+        app_dir = Path(__file__).resolve().parent
+        image_candidates = [app_dir / "flexibility_modes.webp", app_dir / "flexibility_modes.png",
+                            app_dir.parent / "flexibility_modes.webp"]
+        img = next((candidate for candidate in image_candidates if candidate.is_file()), None)
+        if img is not None:
+            st.image(str(img), use_container_width=True,
+                     caption="Schematic representation of bending, twisting and axial stretching of B-DNA.")
+        else:
+            st.info("Three-mode schematic is included as flexibility_modes.webp in the full package.")
         st.markdown("<div class='section-card'><div class='section-title'>Scientific foundation</div><p>DNA is not a rigid polymer. Sequence-dependent variations in base-pair steps contribute to local bending-associated behaviour, torsional variability, axial stretching response and intrinsic curvature.</p><p>DNAflexure maps overlapping di- and trinucleotide steps to descriptor-specific lookup values. It retains each descriptor on its native scale and does not combine distinct physical properties into a single flexibility score.</p></div>",unsafe_allow_html=True)
     with right:
-        st.markdown("<div class='section-card'><div class='section-title'>Mechanical modes of B-DNA</div><b>Bending-associated behaviour</b><p>Sequence-dependent bending propensity and nucleosome-associated sequence preference are represented by DNase I-derived and NPP lookup scales.</p><b>Torsional variability</b><p>Twist-dispersion values provide a sequence-dependent proxy for local twist variability.</p><b>Axial stretching</b><p>Local dinucleotide-step stretching stiffness describes resistance to axial extension. It is distinct from the stretch modulus of an entire DNA molecule.</p><b>Intrinsic curvature</b><p>Wedge-angle magnitudes describe local curvature-related sequence information, but do not reconstruct a complete 3D trajectory without directional parameters.</p></div>",unsafe_allow_html=True)
+        st.markdown("<div class='section-card'><div class='section-title'>Three mechanical modes of B-DNA</div><b>1. Bending</b><p>Change in the direction of the DNA helical axis. Bending-associated descriptors include sequence-dependent bendability, wedge-angle information and persistence length.</p><b>2. Twisting</b><p>Rotation of one base-pair step relative to the next around the helical axis. Twist descriptors describe helical twist geometry or local torsional variability.</p><b>3. Stretching</b><p>Change in axial rise or extension along the helical axis. Local step stiffness and stacking free energy are retained as distinct observables and are not treated as interchangeable measures.</p></div>",unsafe_allow_html=True)
         st.markdown("<div class='info-card'><b>Analysis principle</b><br>Native overlapping k-mer values are preserved. The standard profile is unsmoothed. Sliding-window averaging is available separately in Advanced analysis and is explicitly parameterised.</div>",unsafe_allow_html=True)
     card_title("Supported analyses")
     c=st.columns(4)
