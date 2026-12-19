@@ -39,7 +39,16 @@ MAX_UPLOAD_MB = 5               # Web upload guidance; use notebook for larger d
 # ── CSS ────────────────────────────────────────────────────────────────────
 APP_CSS = r"""
 <style>
-:root{--ink:#172033;--muted:#526174;--line:#b8c6d8;--surface:#fff;}
+:root{--ink:#172033;--muted:#526174;--line:#d8e1eb;--surface:#fff;--accent:#1769aa;}
+html,body,.stApp,button,input,textarea,select,[data-testid="stMarkdownContainer"]{
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+  font-feature-settings:"kern" 1,"liga" 1;
+}
+p{line-height:1.58!important;color:#35445a;}
+.small-muted{color:#637187!important;font-size:.91rem;line-height:1.5;}
+.section-card{background:#fff;border:1px solid #dce4ed;border-radius:14px;padding:1rem 1.1rem;margin:.35rem 0 .8rem;box-shadow:0 2px 8px rgba(23,32,51,.045);}
+.section-title{font-size:1.08rem;font-weight:760;letter-spacing:-.012em;color:#172033;margin-bottom:.3rem;}
+
 html,body,.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"],[data-testid="stMainBlockContainer"]{width:100%!important;max-width:100%!important;margin:0!important;background:#f4f7fb!important;color:var(--ink);overflow-x:hidden!important;}
 [data-testid="stAppViewBlockContainer"],.block-container{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:1rem 0 2rem!important;}
 header[data-testid="stHeader"]{background:transparent!important;height:0!important;min-height:0!important;}

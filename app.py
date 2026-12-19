@@ -81,26 +81,26 @@ def polish_figure(fig, height=PLOT_HEIGHT):
     """Apply consistent Arial typography, publication-weight traces and clean axes."""
     fig.update_layout(
         template="plotly_white", height=height,
-        font=dict(family="Arial, Helvetica, sans-serif", size=14, color="#172033"),
-        title=dict(font=dict(family="Arial, Helvetica, sans-serif", size=19, color="#172033"),
+        font=dict(family='Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif', size=14, color="#172033"),
+        title=dict(font=dict(family='Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif', size=19, color="#172033"),
                    x=0.015, xanchor="left"),
         paper_bgcolor="white", plot_bgcolor="white",
         margin=dict(l=78, r=28, t=78, b=68),
         hovermode="x unified",
-        legend=dict(font=dict(family="Arial, sans-serif", size=12),
+        legend=dict(font=dict(family='Inter, ui-sans-serif, system-ui, sans-serif', size=12),
                     bgcolor="rgba(255,255,255,.88)", bordercolor="#D8E0EA",
                     borderwidth=1, orientation="h", y=1.12, x=0),
     )
     fig.update_xaxes(
-        title_font=dict(family="Arial, sans-serif", size=15),
-        tickfont=dict(family="Arial, sans-serif", size=12),
+        title_font=dict(family='Inter, ui-sans-serif, system-ui, sans-serif', size=15),
+        tickfont=dict(family='Inter, ui-sans-serif, system-ui, sans-serif', size=12),
         showline=True, linewidth=1.5, linecolor="#344256",
         ticks="outside", tickwidth=1.2, ticklen=5,
         showgrid=False, zeroline=False,
     )
     fig.update_yaxes(
-        title_font=dict(family="Arial, sans-serif", size=15),
-        tickfont=dict(family="Arial, sans-serif", size=12),
+        title_font=dict(family='Inter, ui-sans-serif, system-ui, sans-serif', size=15),
+        tickfont=dict(family='Inter, ui-sans-serif, system-ui, sans-serif', size=12),
         showline=True, linewidth=1.5, linecolor="#344256",
         ticks="outside", tickwidth=1.2, ticklen=5,
         showgrid=True, gridcolor="#E7ECF2", gridwidth=0.8,
@@ -121,45 +121,45 @@ def show_plot(fig, height=PLOT_HEIGHT, key=None):
                             "toImageButtonOptions":{"format":"svg","filename":"DNAflexure_plot"}})
 
 def read_example(name):
-    """Read a bundled example robustly across local and Streamlit Cloud layouts.
+    """Load an optional bundled example without making the app depend on it.
 
-    Streamlit deployments sometimes copy app.py without preserving the datasets
-    directory. In that case, use a small embedded demonstration dataset rather
-    than failing during page rendering. The full datasets remain preferred.
+    The source repository may be deployed with a different working directory or
+    with only part of the example-data folder committed. Missing literature
+    examples return an empty string; they are never silently replaced by
+    synthetic sequences.
     """
     app_dir = Path(__file__).resolve().parent
-    candidates = [
+    candidates = (
         app_dir / "datasets" / name,
+        app_dir / "datasets" / "examples" / name,
         app_dir / "data" / "datasets" / name,
         app_dir.parent / "datasets" / name,
-    ]
+        Path.cwd() / "datasets" / name,
+    )
     for path in candidates:
-        if path.is_file():
-            return path.read_text(encoding="utf-8")
+        try:
+            if path.is_file():
+                return path.read_text(encoding="utf-8")
+        except OSError:
+            continue
 
-    # Self-contained fallback examples for deployments where only app modules
-    # were copied. These are synthetic software demonstrations, not observations.
+    # Small, explicitly synthetic examples keep the basic input tutorial usable.
     seed = "ATGCGTACGATCGGCTAACGTAGCTAGGCTAACGTTAGCGATCGATGCTAGCTAGGCTA"
     fallback = {
-        "single_sequence_example.fasta": f">synthetic_single_sequence\n{seed}\n",
-        "single_sequence_plain.txt": seed + "\n",
+        "single_sequence_example.fasta": f">synthetic_single_sequence\\n{seed}\\n",
+        "single_sequence_plain.txt": seed + "\\n",
         "multi_sequence_aligned.fasta": (
-            f">synthetic_rep_1\n{seed}\n>synthetic_rep_2\n{seed[:18]}A{seed[19:]}\n"
+            f">synthetic_rep_1\\n{seed}\\n>synthetic_rep_2\\n{seed[:18]}A{seed[19:]}\\n"
         ),
-        "wrapped_sequence_plain.txt": seed[:30] + "\n" + seed[30:] + "\n",
+        "wrapped_sequence_plain.txt": seed[:30] + "\\n" + seed[30:] + "\\n",
         "two_group_combined.fasta": (
-            f">GroupA_rep1\n{seed}\n>GroupA_rep2\n{seed[:18]}A{seed[19:]}\n"
-            f">GroupB_rep1\n{seed[:18]}T{seed[19:]}\n>GroupB_rep2\n{seed[:18]}C{seed[19:]}\n"
+            f">GroupA_rep1\\n{seed}\\n>GroupA_rep2\\n{seed[:18]}A{seed[19:]}\\n"
+            f">GroupB_rep1\\n{seed[:18]}T{seed[19:]}\\n>GroupB_rep2\\n{seed[:18]}C{seed[19:]}\\n"
         ),
-        "long_sequence_example.fasta": f">synthetic_long_sequence\n{(seed * 180)}\n",
-        "ambiguous_sequence_qc.fasta": f">synthetic_with_ambiguous_bases\n{seed[:20]}NNNN{seed[24:]}\n",
+        "long_sequence_example.fasta": f">synthetic_long_sequence\\n{seed * 180}\\n",
+        "ambiguous_sequence_qc.fasta": f">synthetic_with_ambiguous_bases\\n{seed[:20]}NNNN{seed[24:]}\\n",
     }
-    if name in fallback:
-        return fallback[name]
-    raise FileNotFoundError(
-        f"Example dataset '{name}' was not found. Expected it under "
-        f"'{app_dir / 'datasets'}'. Restore the datasets folder from the full DNAflexure package."
-    )
+    return fallback.get(name, "")
 
 if "records" not in st.session_state: st.session_state.records=[]
 if "two_a" not in st.session_state: st.session_state.two_a=[]
@@ -169,27 +169,53 @@ tabs=st.tabs(["🏠 Home","📥 Upload & Analyse","📊 Results","⚙️ Advance
 
 # HOME
 with tabs[0]:
-    left,right=st.columns([1.05,.95],gap="large")
-    with left:
-        app_dir = Path(__file__).resolve().parent
-        image_candidates = [app_dir / "flexibility_modes.webp", app_dir / "flexibility_modes.png",
-                            app_dir.parent / "flexibility_modes.webp"]
-        img = next((candidate for candidate in image_candidates if candidate.is_file()), None)
-        if img is not None:
-            st.image(str(img), use_container_width=True,
-                     caption="Schematic representation of bending, twisting and axial stretching of B-DNA.")
-        else:
-            st.info("Three-mode schematic is included as flexibility_modes.webp in the full package.")
-        st.markdown("<div class='section-card'><div class='section-title'>Scientific foundation</div><p>DNA is not a rigid polymer. Sequence-dependent variations in base-pair steps contribute to local bending-associated behaviour, torsional variability, axial stretching response and intrinsic curvature.</p><p>DNAflexure maps overlapping di- and trinucleotide steps to descriptor-specific lookup values. It retains each descriptor on its native scale and does not combine distinct physical properties into a single flexibility score.</p></div>",unsafe_allow_html=True)
-    with right:
-        st.markdown("<div class='section-card'><div class='section-title'>Three mechanical modes of B-DNA</div><b>1. Bending</b><p>Change in the direction of the DNA helical axis. Bending-associated descriptors include sequence-dependent bendability, wedge-angle information and persistence length.</p><b>2. Twisting</b><p>Rotation of one base-pair step relative to the next around the helical axis. Twist descriptors describe helical twist geometry or local torsional variability.</p><b>3. Stretching</b><p>Change in axial rise or extension along the helical axis. Local step stiffness and stacking free energy are retained as distinct observables and are not treated as interchangeable measures.</p></div>",unsafe_allow_html=True)
-        st.markdown("<div class='info-card'><b>Analysis principle</b><br>Native overlapping k-mer values are preserved. The standard profile is unsmoothed. Sliding-window averaging is available separately in Advanced analysis and is explicitly parameterised.</div>",unsafe_allow_html=True)
+    page_head("Three-mode framework for B-DNA mechanical flexibility","home")
+    app_dir = Path(__file__).resolve().parent
+    image_candidates = (
+        app_dir / "flexibility_modes.webp",
+        app_dir / "flexibility_modes.png",
+        app_dir.parent / "flexibility_modes.webp",
+    )
+    home_image = next((p for p in image_candidates if p.is_file()), None)
+    if home_image is not None:
+        st.image(str(home_image), use_container_width=True)
+        st.caption("Conceptual illustration of bending, torsional and axial-stretching flexibility. The three modes are analysed as distinct physical observables.")
+    else:
+        st.warning("The Home illustration is missing. Restore flexibility_modes.webp to the application directory.")
+
+    mode_cols = st.columns(3, gap="medium")
+    mode_cards = [
+        ("Bending", "Curvature response", "Sequence-dependent bendability, wedge-angle descriptors and persistence length.", "#1769AA"),
+        ("Twisting", "Torsional response", "Mean helical twist and local twist variability; geometry is distinguished from torsional stiffness.", "#7628A6"),
+        ("Stretching", "Axial response", "Local axial stiffness, helical rise and stacking free energy are retained on their own scales.", "#C02672"),
+    ]
+    for col, (name, subtitle, detail, accent) in zip(mode_cols, mode_cards):
+        with col:
+            st.markdown(
+                f"<div class='section-card mode-card' style='border-top:4px solid {accent}'>"
+                f"<div class='section-title'>{name}</div><div class='small-muted'>{subtitle}</div>"
+                f"<p>{detail}</p></div>", unsafe_allow_html=True
+            )
+
+    st.markdown(
+        "<div class='section-card'><div class='section-title'>Analysis principle</div>"
+        "<p>DNAflexure maps overlapping sequence k-mers to descriptor-specific values. Each descriptor remains on its native physical or empirical scale; "
+        "bending, twisting and stretching measurements are not collapsed into a composite flexibility score. Proxy descriptors are interpreted within "
+        "their stated provenance and limitations.</p></div>", unsafe_allow_html=True
+    )
     card_title("Supported analyses")
-    c=st.columns(4)
-    for col,title,desc in zip(c,["Single sequence","Multi-FASTA","Two-sample analysis","Sliding-window analysis"],
-        ["Raw position-resolved descriptor profiles.","Replicate overlays, distribution plots and sequence-level summaries.","Independent groups, effect sizes, confidence intervals and multiple-testing correction.","Window-averaged descriptor profiles for long equal-length sequences."]):
-        with col: st.markdown(f"<div class='section-card'><b>{title}</b><p class='small-muted'>{desc}</p></div>",unsafe_allow_html=True)
-    st.caption("Read Documentation for lookup provenance, statistical assumptions, units and limitations.")
+    c = st.columns(4, gap="medium")
+    for col, title, desc in zip(
+        c,
+        ["Single sequence", "Multi-FASTA", "Two-group comparison", "Sliding-window analysis"],
+        ["Position-resolved descriptor profiles.", "Sequence overlays and distribution summaries.", "Effect sizes, confidence intervals and corrected tests when replicate assumptions are met.", "Window-averaged profiles for long sequences."],
+    ):
+        with col:
+            st.markdown(
+                f"<div class='section-card'><b>{title}</b><p class='small-muted'>{desc}</p></div>",
+                unsafe_allow_html=True,
+            )
+    st.caption("See Documentation for descriptor provenance, units, statistical assumptions and interpretation limits.")
 
 # UPLOAD
 with tabs[1]:
@@ -228,9 +254,12 @@ with tabs[1]:
         ex=st.selectbox("Example dataset",list(example_map),key="upload_example_choice")
         st.caption("All bundled examples are synthetic software-demonstration sequences, not biological observations.")
         example_text=read_example(example_map[ex])
-        st.download_button("Download selected example FASTA",example_text,
-            file_name=example_map[ex],mime="text/plain",key="download_"+example_map[ex])
-        if st.button("Load selected example",type="primary"):
+        if not example_text:
+            st.warning("This example is not present in the deployment. Restore the datasets folder or upload/paste a sequence.")
+        else:
+            st.download_button("Download selected example FASTA",example_text,
+                file_name=example_map[ex],mime="text/plain",key="download_"+example_map[ex])
+        if st.button("Load selected example",type="primary", disabled=not bool(example_text)):
             try:
                 records=parse_sequences(example_text)
                 st.session_state.records=records
@@ -430,14 +459,30 @@ with tabs[3]:
                     fa="sample_A_control_replicates.fasta"; fb="sample_B_treatment_replicates.fasta"
                 else:
                     fa=fb=None
-                st.session_state["advanced_a"] = read_example(fa) if fa else ""
-                st.session_state["advanced_b"] = read_example(fb) if fb else ""
-                st.session_state["two_sample_literature_variants"] = bool(fa and not literature_choice.startswith("Synthetic"))
+                data_a = read_example(fa) if fa else ""
+                data_b = read_example(fb) if fb else ""
+                missing = [n for n, data in ((fa, data_a), (fb, data_b)) if n and not data]
+                st.session_state["advanced_a"] = data_a
+                st.session_state["advanced_b"] = data_b
+                st.session_state["two_sample_literature_variants"] = bool(
+                    fa and fb and data_a and data_b and not literature_choice.startswith("Synthetic")
+                )
+                if missing:
+                    st.session_state["advanced_example_warning"] = (
+                        "The selected example file(s) are missing from this deployment: "
+                        + ", ".join(missing)
+                        + ". Add the corresponding FASTA files from datasets/ to the GitHub repository, "
+                          "or paste/upload the sequences manually. The app remains available."
+                    )
+                else:
+                    st.session_state.pop("advanced_example_warning", None)
                 st.session_state.pop("two_result",None)
                 st.session_state.pop("two_publication_bundle",None)
                 st.rerun()
         with note_col:
             st.caption("Literature-derived sets are published sequence variants/constructs, not biological replicate cohorts. Use profile overlays and descriptive plots; do not interpret sequence-level p-values as biological inference. See Documentation → Literature datasets for source-specific limitations.")
+        if st.session_state.get("advanced_example_warning"):
+            st.warning(st.session_state["advanced_example_warning"])
         ca,cb=st.columns(2)
         with ca:
             st.markdown("**GROUP A**")
