@@ -121,39 +121,30 @@ footer{visibility:hidden}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 /* ------------------------------------------------------------------
-   DNAflexure page identities: each workflow has its own pale canvas.
-   White analytical surfaces and native scientific plot colours remain
-   consistent, so page colour never changes the meaning of data.
+   Four-page identity system. Advanced analysis is part of Upload;
+   comparative plots and sequence logos are modules within Results.
    ------------------------------------------------------------------ */
 .st-key-dnaflexure-home-page{--page-bg:#f3f0ff;--page-accent:#7563c8;--page-ink:#342d60}
 .st-key-dnaflexure-upload-page{--page-bg:#edf6ff;--page-accent:#3986c9;--page-ink:#244a70}
 .st-key-dnaflexure-results-page{--page-bg:#edf8f3;--page-accent:#269b79;--page-ink:#245846}
-.st-key-dnaflexure-comparative-page{--page-bg:#fff4ec;--page-accent:#d98250;--page-ink:#75452f}
-.st-key-dnaflexure-advanced-page{--page-bg:#f2f1ff;--page-accent:#716bd0;--page-ink:#39366e}
 .st-key-dnaflexure-docs-page{--page-bg:#fff9e9;--page-accent:#bd9139;--page-ink:#685126}
+.st-key-dnaflexure-upload-advanced-page{--page-bg:#edf6ff;--page-accent:#3986c9;--page-ink:#244a70}
+.st-key-dnaflexure-results-comparative-page,.st-key-dnaflexure-results-weblogo-page{--page-bg:#edf8f3;--page-accent:#269b79;--page-ink:#245846}
 [class*="st-key-dnaflexure-"][class*="-page"]{
  background:radial-gradient(ellipse at 95% 0%,rgba(255,255,255,.78),transparent 34%),var(--page-bg)!important;
  border:1px solid rgba(65,83,105,.08);border-radius:20px;padding:1.05rem clamp(.8rem,2vw,1.55rem) 1.5rem;
  margin:.35rem 0 1rem;box-shadow:0 8px 28px rgba(32,52,72,.045);min-height:68vh;
 }
-[class*="st-key-dnaflexure-"][class*="-page"] .page-head{
- color:var(--page-ink)!important;border-bottom:1px solid rgba(65,83,105,.13);margin-top:.15rem;padding-top:.45rem;
-}
+[class*="st-key-dnaflexure-"][class*="-page"] .page-head{color:var(--page-ink)!important;border-bottom:1px solid rgba(65,83,105,.13);margin-top:.15rem;padding-top:.45rem}
 [class*="st-key-dnaflexure-"][class*="-page"] .page-head:before{background:var(--page-accent);height:29px;width:5px}
 [class*="st-key-dnaflexure-"][class*="-page"] .section-card,
 [class*="st-key-dnaflexure-"][class*="-page"] .metric-card,
-[class*="st-key-dnaflexure-"][class*="-page"] [data-testid="stDataFrame"]{
- border-color:rgba(65,83,105,.13);box-shadow:0 4px 15px rgba(32,52,72,.045)
-}
-/* Six softly tinted navigation tabs mirror their corresponding pages. */
+[class*="st-key-dnaflexure-"][class*="-page"] [data-testid="stDataFrame"]{border-color:rgba(65,83,105,.13);box-shadow:0 4px 15px rgba(32,52,72,.045)}
 div[data-testid="stTabs"] [role="tab"]:nth-child(1){background:#f0edff;color:#5e50a4}
 div[data-testid="stTabs"] [role="tab"]:nth-child(2){background:#eaf4ff;color:#326d9f}
 div[data-testid="stTabs"] [role="tab"]:nth-child(3){background:#eaf6ef;color:#287657}
-div[data-testid="stTabs"] [role="tab"]:nth-child(4){background:#fff0e6;color:#a85e35}
-div[data-testid="stTabs"] [role="tab"]:nth-child(5){background:#efeeff;color:#5954a8}
-div[data-testid="stTabs"] [role="tab"]:nth-child(6){background:#fff7e4;color:#8b6b27}
+div[data-testid="stTabs"] [role="tab"]:nth-child(4){background:#fff7e4;color:#8b6b27}
 div[data-testid="stTabs"] [role="tab"][aria-selected="true"]{filter:saturate(1.08);box-shadow:0 2px 7px rgba(30,45,60,.10);border-color:rgba(40,60,80,.14)}
-/* Page-specific primary actions retain a shared shape but inherit identity. */
 [class*="st-key-dnaflexure-"][class*="-page"] .stButton>button,
 [class*="st-key-dnaflexure-"][class*="-page"] .stDownloadButton>button{background:var(--page-accent);border-color:var(--page-accent)}
 [class*="st-key-dnaflexure-"][class*="-page"] .stButton>button:hover,
@@ -309,7 +300,6 @@ div[data-testid="stTabs"] [role="tabpanel"]{padding:0!important}
 .st-key-dnaflexure-home-page{--page-bg:var(--ui-home-bg);--page-accent:var(--ui-home-accent);--page-ink:var(--ui-home-ink);--page-font:var(--ui-editorial)}
 .st-key-dnaflexure-upload-page{--page-bg:var(--ui-upload-bg);--page-accent:var(--ui-upload-accent);--page-ink:var(--ui-upload-ink);--page-font:var(--ui-display)}
 .st-key-dnaflexure-results-page{--page-bg:var(--ui-results-bg);--page-accent:var(--ui-results-accent);--page-ink:var(--ui-results-ink);--page-font:var(--ui-editorial)}
-.st-key-dnaflexure-comparative-page{--page-bg:var(--ui-comparative-bg);--page-accent:var(--ui-comparative-accent);--page-ink:var(--ui-comparative-ink);--page-font:var(--ui-display)}
 .st-key-dnaflexure-advanced-page{--page-bg:var(--ui-advanced-bg);--page-accent:var(--ui-advanced-accent);--page-ink:var(--ui-advanced-ink);--page-font:var(--ui-editorial)}
 .st-key-dnaflexure-docs-page{--page-bg:var(--ui-docs-bg);--page-accent:var(--ui-docs-accent);--page-ink:var(--ui-docs-ink);--page-font:var(--ui-display)}
 [class*="st-key-dnaflexure-"][class*="-page"]{position:relative;isolation:isolate;width:100%;min-height:76vh;margin:.3rem 0 1.5rem!important;padding:clamp(1.2rem,2.4vw,2.5rem)!important;border:1px solid rgba(40,55,75,.075)!important;border-radius:var(--ui-page-radius)!important;background:radial-gradient(ellipse at 92% 0%,rgba(255,255,255,.82),transparent 34%),linear-gradient(145deg,rgba(255,255,255,.18),transparent 48%),var(--page-bg)!important;box-shadow:0 14px 42px rgba(30,48,68,.065)!important}

@@ -1,0 +1,43 @@
+{
+  "model": "Ridge regression",
+  "alpha": 1000.0,
+  "fit_intercept": true,
+  "training_dataset": "NIHMS1640017 Supplementary Dataset 6",
+  "training_n": 82404,
+  "training_sequence_length_nt": 50,
+  "training_region": "central variable 50-nt insert (positions 26-75 of 100-nt construct; constant flanks excluded)",
+  "validation_dataset": "NIHMS1640017 Supplementary Dataset 3 (random library)",
+  "validation_n": 12472,
+  "secondary_validation_dataset": "NIHMS1640017 Supplementary Dataset 8 (Library L)",
+  "secondary_validation_n": 80630,
+  "secondary_validation_excluded_55nt": 12288,
+  "validation_sequence_length_nt": 50,
+  "validation_region": "central variable 50-nt insert (positions 26-75; constant flanks excluded)",
+  "target": "C0",
+  "feature": "reverse-complement-collapsed 6-mer counts in central 50-nt variable insert",
+  "n_features": 2080,
+  "windows_per_training_sequence": 45,
+  "intercept": -0.12482016040081956,
+  "external_validation": {
+    "Dataset3_random": {
+      "n": 12472,
+      "R2": 0.22410229482590127,
+      "RMSE": 0.33272699776944864,
+      "MAE": 0.2537349417675852
+    },
+    "Dataset8_LibraryL_50nt_subset": {
+      "n": 80630,
+      "R2": 0.10386552127011894,
+      "RMSE": 0.4721429121006018,
+      "MAE": 0.365627290759258
+    },
+    "Dataset8_LibraryL": {
+      "n": 80630,
+      "excluded_55nt_records": 12288,
+      "R2": 0.10386552127011894,
+      "RMSE": 0.4721429121006018,
+      "MAE": 0.365627290759258
+    }
+  },
+  "interpretation": "Hexamer coefficient is a fitted contribution in the sequence-level C0 model. It is not a direct mechanical modulus or a universal physical bendability constant."
+}

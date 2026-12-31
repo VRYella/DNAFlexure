@@ -137,7 +137,7 @@ if "records" not in st.session_state: st.session_state.records=[]
 if "two_a" not in st.session_state: st.session_state.two_a=[]
 if "two_b" not in st.session_state: st.session_state.two_b=[]
 
-tabs=st.tabs(["🏠 Home","📥 Upload & Analyse","📊 Results","🧬 Comparative Analysis","🧩 Sequence Logos","⚙️ Advanced","📚 Documentation"])
+tabs=st.tabs(["🏠 Home", "📥 Upload & Analyse", "📊 Results", "📚 Documentation"])
 
 # Persistent workflow navigator: status is derived from the actual session state.
 _workflow_loaded = bool(st.session_state.records)
@@ -236,9 +236,21 @@ with tabs[0]:
 # UPLOAD
 with tabs[1]:
     with st.container(key="dnaflexure-upload-page"):
-        page_head("Sequence upload and input preparation","upload")
-        st.markdown(f"<div class='section-card'><div class='section-title'>Select an input method</div>Upload FASTA, paste FASTA or plain DNA, load examples, or retrieve a sequence from NCBI. Web uploads are intended for files up to {MAX_UPLOAD_MB} MB. For larger genomes, large batches or long-running analyses, use the standalone Jupyter notebook.</div>",unsafe_allow_html=True)
-        method=st.radio("Input method",["Upload FASTA / text file","Paste sequence(s)","Example data","NCBI fetch"],horizontal=True,key="input_method")
+        page_head("Prepare DNA sequences for analysis", "upload")
+        input_mode = st.radio(
+            "Analysis input mode",
+            ["Single sequence", "Multiple sequences", "Two datasets (A and B)"],
+            horizontal=True, key="dnaflexure_input_mode",
+            help="Choose the analysis design first. Two-dataset comparisons are configured in Advanced analysis below."
+        )
+        if input_mode == "Single sequence":
+            st.caption("Load one DNA sequence for position-resolved bending, twisting and stretching profiles.")
+        elif input_mode == "Multiple sequences":
+            st.caption("Load a multi-FASTA collection for per-sequence profiles, sequence-level summaries and comparative visualisation.")
+        else:
+            st.caption("Prepare independent Dataset A and Dataset B in the Advanced analysis section on this page. Both groups are analysed using the same descriptor definitions.")
+        st.markdown(f"<div class='section-card'><div class='section-title'>Choose how to provide the sequence data</div>Upload FASTA, paste FASTA or plain DNA, load an example, or retrieve a sequence from NCBI. Web uploads are intended for files up to {MAX_UPLOAD_MB} MB. For larger genomes, large batches or long-running analyses, use the standalone Jupyter notebook.</div>",unsafe_allow_html=True)
+        method=st.radio("Input source",["Upload FASTA / text file","Paste sequence(s)","Example data","NCBI fetch"],horizontal=True,key="input_method")
         records=[]
         if method=="Upload FASTA / text file":
             f=st.file_uploader("Choose FASTA or text file",type=["fa","fasta","fna","fas","txt"],accept_multiple_files=True,
@@ -596,9 +608,9 @@ with tabs[2]:
                         st.session_state["results_publication_bundle"],
                         file_name=f"DNAflexure_{desc}_publication_bundle.zip",mime="application/zip")
 
-# COMPARATIVE ANALYSIS
-with tabs[3]:
-    with st.container(key="dnaflexure-comparative-page"):
+# RESULTS · MULTI-SEQUENCE COMPARISON
+with tabs[2]:
+    with st.container(key="dnaflexure-results-comparative-page"):
         page_head("Multi-sequence comparative analysis", "comparative")
         records = st.session_state.records
         if len(records) < 2:
@@ -686,10 +698,10 @@ with tabs[3]:
                 except Exception as exc:
                     st.error(f"Comparative analysis could not be completed: {exc}")
 
-# ADVANCED
-with tabs[5]:
-    with st.container(key="dnaflexure-advanced-page"):
-        page_head("Advanced comparative and long-sequence analysis","advanced")
+# UPLOAD & ANALYSE · ADVANCED OPTIONS
+with tabs[1]:
+    with st.container(key="dnaflexure-upload-advanced-page"):
+        page_head("Advanced analysis", "upload")
         mode=st.radio("Advanced workflow",["Two-sample comparison","Sliding-window analysis"],horizontal=True)
         if mode=="Two-sample comparison":
             st.markdown("<div class='section-card'><div class='section-title'>Two independent sequence groups</div>Compare two sets of aligned sequences. FASTA records are treated as independent units only when they represent independent biological or technical replicates. Sequence logos are shown only for equal-length, positionally aligned records; they summarize nucleotide frequency, not mechanical flexibility.</div>",unsafe_allow_html=True)
@@ -930,10 +942,10 @@ with tabs[5]:
                 st.download_button("Download across-sequence mean profile (CSV)",summary.to_csv(index=False).encode(),
                     file_name="DNAflexure_window_mean_profile.csv",mime="text/csv")
 
-# SEQUENCE LOGOS
-with tabs[4]:
-    with st.container(key="dnaflexure-weblogo-page"):
-        page_head("Sequence Logo Analysis", "comparative")
+# RESULTS · SEQUENCE LOGOS
+with tabs[2]:
+    with st.container(key="dnaflexure-results-weblogo-page"):
+        page_head("Sequence logo analysis", "results")
         st.markdown(
             "<p class='small-muted'>Visualise nucleotide conservation and positional sequence preferences "
             "from one aligned sequence collection, or compare two independent datasets with matched logos.</p>",
@@ -1013,7 +1025,7 @@ with tabs[4]:
         st.markdown("<div class='small-muted'>Method: per-position A/C/G/T frequencies. Information-content logos display nucleotide stack heights in bits (maximum 2 bits for DNA); ambiguous symbols are excluded from each position's denominator.</div>",unsafe_allow_html=True)
 
 # DOCUMENTATION
-with tabs[6]:
+with tabs[3]:
     with st.container(key="dnaflexure-docs-page"):
         page_head("Scientific documentation and descriptor provenance","docs")
         st.markdown("## 1. Scope and intended use")
